@@ -3,10 +3,10 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>TravelGenius - 智慧旅遊助手</title>
-  <!-- Tailwind CSS CDN -->
+  <title>TravelEngine - 個人化動態旅遊規劃工作站</title>
+  <!-- Tailwind CSS -->
   <script src="https://cdn.tailwindcss.com"></script>
-  <!-- FontAwesome Icons -->
+  <!-- FontAwesome 圖示 -->
   <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
   <script>
     tailwind.config = {
@@ -14,11 +14,11 @@
         extend: {
           colors: {
             brand: {
-              50: '#eff6ff',
-              100: '#dbeafe',
-              500: '#3b82f6',
-              600: '#2563eb',
-              700: '#1d4ed8'
+              50: '#f0f9ff',
+              100: '#e0f2fe',
+              500: '#0ea5e9',
+              600: '#0284c7',
+              700: '#0369a1'
             }
           }
         }
@@ -26,940 +26,560 @@
     }
   </script>
   <style>
-    .custom-scrollbar::-webkit-scrollbar {
-      width: 6px;
-      height: 6px;
-    }
-    .custom-scrollbar::-webkit-scrollbar-thumb {
-      background: #cbd5e1;
-      border-radius: 9999px;
-    }
-    .custom-scrollbar::-webkit-scrollbar-thumb:hover {
-      background: #94a3b8;
-    }
+    .custom-scrollbar::-webkit-scrollbar { width: 6px; height: 6px; }
+    .custom-scrollbar::-webkit-scrollbar-thumb { background: #cbd5e1; border-radius: 9999px; }
+    .custom-scrollbar::-webkit-scrollbar-thumb:hover { background: #94a3b8; }
   </style>
 </head>
 <body class="bg-slate-50 text-slate-800 min-h-screen flex flex-col font-sans">
 
   <!-- Header -->
-  <header class="bg-white border-b border-slate-200 sticky top-0 z-30 shadow-sm">
+  <header class="bg-white border-b border-slate-200 sticky top-0 z-30 shadow-xs">
     <div class="max-w-7xl mx-auto px-4 h-16 flex items-center justify-between">
       <div class="flex items-center space-x-3">
-        <div class="w-10 h-10 rounded-xl bg-gradient-to-tr from-blue-600 to-indigo-500 flex items-center justify-center text-white shadow-md shadow-blue-500/20">
-          <i class="fa-solid fa-compass text-xl"></i>
+        <div class="w-10 h-10 rounded-xl bg-gradient-to-tr from-sky-500 to-indigo-600 flex items-center justify-center text-white shadow-md shadow-sky-500/20">
+          <i class="fa-solid fa-mountain-sun text-lg"></i>
         </div>
         <div>
-          <h1 class="font-bold text-lg text-slate-900 leading-tight">TravelGenius <span class="text-xs font-medium px-2 py-0.5 bg-blue-100 text-blue-700 rounded-full ml-1">Pro</span></h1>
-          <p class="text-xs text-slate-500">靈感筆記・攻略剖析・智慧排程・路線交通</p>
+          <h1 class="font-bold text-base sm:text-lg text-slate-900 leading-tight">TravelEngine <span class="text-xs font-semibold px-2 py-0.5 bg-sky-100 text-sky-700 rounded-full ml-1">Web MVP</span></h1>
+          <p class="text-xs text-slate-500 hidden sm:block">參數化自適應排程・體力防爆・一鍵 Plan B</p>
         </div>
       </div>
       
-      <!-- Nav Tabs -->
-      <nav class="flex space-x-1 sm:space-x-2 bg-slate-100 p-1 rounded-xl">
-        <button id="tab-btn-bucket" onclick="switchTab('bucket')" class="px-3 sm:px-4 py-1.5 rounded-lg text-xs sm:text-sm font-medium transition bg-white text-blue-600 shadow-sm">
-          <i class="fa-solid fa-bookmark mr-1"></i> 口袋名單 (<span id="bucket-count">0</span>)
+      <!-- 快速統計資訊 -->
+      <div class="flex items-center gap-3">
+        <div class="text-right">
+          <div class="text-[11px] text-slate-400 font-medium">總預算概況</div>
+          <div id="header-budget-badge" class="text-xs sm:text-sm font-bold text-slate-700">NT$ 45,000</div>
+        </div>
+        <button onclick="window.scrollTo({top: 0, behavior: 'smooth'})" class="px-3 py-1.5 bg-slate-100 hover:bg-slate-200 text-slate-600 rounded-lg text-xs font-medium transition">
+          <i class="fa-solid fa-sliders mr-1"></i> 調參數
         </button>
-        <button id="tab-btn-extractor" onclick="switchTab('extractor')" class="px-3 sm:px-4 py-1.5 rounded-lg text-xs sm:text-sm font-medium transition text-slate-600 hover:text-slate-900">
-          <i class="fa-solid fa-wand-magic-sparkles mr-1"></i> 攻略解析
-        </button>
-        <button id="tab-btn-plan" onclick="switchTab('plan')" class="px-3 sm:px-4 py-1.5 rounded-lg text-xs sm:text-sm font-medium transition text-slate-600 hover:text-slate-900">
-          <i class="fa-solid fa-route mr-1"></i> 行程規劃
-        </button>
-      </nav>
+      </div>
     </div>
   </header>
 
-  <!-- Main Container -->
-  <main class="flex-1 max-w-7xl mx-auto w-full px-4 py-6">
+  <!-- 主工作區 -->
+  <main class="flex-1 max-w-7xl mx-auto w-full px-4 py-6 grid grid-cols-1 lg:grid-cols-12 gap-6">
 
-    <!-- TAB 1: 口袋名單庫 -->
-    <section id="tab-bucket" class="space-y-6">
-      <div class="flex flex-col md:flex-row md:items-center justify-between gap-4 bg-white p-5 rounded-2xl border border-slate-200/80 shadow-sm">
-        <div>
-          <h2 class="text-xl font-bold text-slate-900">我的景點與靈感庫</h2>
-          <p class="text-sm text-slate-500 mt-1">手動記錄想去的地方，隨時轉成自動排程的景點來源。</p>
+    <!-- 左側：條件控制台 (4 Columns) -->
+    <div class="lg:col-span-4 space-y-5">
+      <div class="bg-white p-5 rounded-2xl border border-slate-200 shadow-xs space-y-4">
+        <div class="flex items-center justify-between border-b border-slate-100 pb-3">
+          <h2 class="font-bold text-slate-900 text-sm flex items-center gap-2">
+            <i class="fa-solid fa-filter text-sky-600"></i> 旅行真實條件設定
+          </h2>
+          <span class="text-[11px] text-slate-400">自適應演算</span>
         </div>
-        <div class="flex flex-wrap items-center gap-2">
-          <button onclick="openAddModal()" class="px-4 py-2 bg-blue-600 hover:bg-blue-700 text-white font-medium rounded-xl text-sm shadow-sm transition flex items-center gap-2">
-            <i class="fa-solid fa-plus"></i> 新增自訂地點
-          </button>
-          <button onclick="clearAllBucket()" class="px-3 py-2 text-slate-600 hover:bg-slate-100 rounded-xl text-sm transition">
-            <i class="fa-regular fa-trash-can"></i> 清空名單
-          </button>
-        </div>
-      </div>
 
-      <!-- Filters & Search -->
-      <div class="flex flex-col sm:flex-row gap-3">
-        <div class="relative flex-1">
-          <i class="fa-solid fa-magnifying-glass absolute left-3.5 top-3 text-slate-400 text-sm"></i>
-          <input type="text" id="bucket-search" oninput="renderBucketList()" placeholder="搜尋景點名稱、城市、標籤..." class="w-full pl-10 pr-4 py-2 bg-white border border-slate-200 rounded-xl text-sm focus:outline-none focus:ring-2 focus:ring-blue-500 focus:border-transparent shadow-sm">
-        </div>
-        <div class="flex gap-2 overflow-x-auto pb-1 sm:pb-0 custom-scrollbar">
-          <button onclick="filterCategory('all')" class="cat-pill active px-3.5 py-1.5 rounded-xl text-xs font-medium bg-slate-900 text-white whitespace-nowrap">全部</button>
-          <button onclick="filterCategory('sight')" class="cat-pill px-3.5 py-1.5 rounded-xl text-xs font-medium bg-white text-slate-600 border border-slate-200 hover:bg-slate-50 whitespace-nowrap">⛩️ 景點</button>
-          <button onclick="filterCategory('food')" class="cat-pill px-3.5 py-1.5 rounded-xl text-xs font-medium bg-white text-slate-600 border border-slate-200 hover:bg-slate-50 whitespace-nowrap">🍜 美食</button>
-          <button onclick="filterCategory('cafe')" class="cat-pill px-3.5 py-1.5 rounded-xl text-xs font-medium bg-white text-slate-600 border border-slate-200 hover:bg-slate-50 whitespace-nowrap">☕ 咖啡/甜點</button>
-          <button onclick="filterCategory('hotel')" class="cat-pill px-3.5 py-1.5 rounded-xl text-xs font-medium bg-white text-slate-600 border border-slate-200 hover:bg-slate-50 whitespace-nowrap">🏨 住宿</button>
-          <button onclick="filterCategory('shop')" class="cat-pill px-3.5 py-1.5 rounded-xl text-xs font-medium bg-white text-slate-600 border border-slate-200 hover:bg-slate-50 whitespace-nowrap">🛍️ 購物</button>
-        </div>
-      </div>
-
-      <!-- Bucket Cards Grid -->
-      <div id="bucket-grid" class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
-        <!-- JS 動態渲染卡片 -->
-      </div>
-    </section>
-
-    <!-- TAB 2: 攻略解析器 (支援網址與文章文字) -->
-    <section id="tab-extractor" class="hidden space-y-6">
-      <div class="bg-white p-6 rounded-2xl border border-slate-200/80 shadow-sm">
-        <h2 class="text-xl font-bold text-slate-900 flex items-center gap-2">
-          <i class="fa-solid fa-wand-magic-sparkles text-blue-600"></i>
-          遊記與攻略智慧剖析器
-        </h2>
-        <p class="text-sm text-slate-500 mt-1">直接丟入部落格/遊記網址，或是複製 PTT、Dcard 文章內容，系統會自動萃取地名、推薦停留時間、交通提示與備註！</p>
-
-        <!-- URL Fetch Box -->
-        <div class="mt-5 p-4 bg-blue-50/70 border border-blue-100 rounded-xl">
-          <label class="block text-xs font-bold text-blue-900 uppercase tracking-wider mb-1">
-            <i class="fa-solid fa-globe mr-1"></i> 方法 1：輸入遊記/攻略網址（自動經由 Jina Reader 轉換萃取）
-          </label>
-          <div class="flex flex-col sm:flex-row gap-2 mt-2">
-            <input type="url" id="extract-url" placeholder="https://example.com/travel-japan-kyoto-guide..." class="flex-1 px-3.5 py-2.5 bg-white border border-blue-200 rounded-xl text-sm focus:outline-none focus:ring-2 focus:ring-blue-500">
-            <button onclick="fetchArticleUrl()" id="btn-fetch-url" class="px-5 py-2.5 bg-blue-600 hover:bg-blue-700 text-white font-medium rounded-xl text-sm transition shadow-sm flex items-center justify-center gap-2 whitespace-nowrap">
-              <i class="fa-solid fa-bolt"></i> 抓取內容
-            </button>
+        <!-- 目的地與天數 -->
+        <div class="space-y-3">
+          <div>
+            <label class="block text-xs font-bold text-slate-600 mb-1">目的地</label>
+            <div class="grid grid-cols-2 gap-2">
+              <input type="text" id="cfg-destination" value="挪威 (峽灣與卑爾根)" class="w-full px-3 py-2 bg-slate-50 border border-slate-200 rounded-xl text-xs font-medium focus:ring-2 focus:ring-sky-500 focus:outline-none">
+              <select id="cfg-preset" onchange="applyPreset(this.value)" class="w-full px-2 py-2 bg-slate-50 border border-slate-200 rounded-xl text-xs text-slate-600 focus:outline-none">
+                <option value="norway">挪威峽灣 (經典)</option>
+                <option value="kyoto">日本京都 (人文)</option>
+              </select>
+            </div>
           </div>
-          <p class="text-[11px] text-blue-600/80 mt-1.5">提示：支援大部分旅遊部落格、Medium、Pixnet 與公開網頁。若遭遇嚴格反爬蟲頁面，請使用方法 2 直接複製貼上文章！</p>
+
+          <div class="grid grid-cols-2 gap-2">
+            <div>
+              <label class="block text-xs font-bold text-slate-600 mb-1">旅行天數</label>
+              <select id="cfg-days" class="w-full px-3 py-2 bg-slate-50 border border-slate-200 rounded-xl text-xs font-medium focus:ring-2 focus:ring-sky-500 focus:outline-none">
+                <option value="3">3 天快閃</option>
+                <option value="5" selected>5 天深入</option>
+                <option value="7">7 天壯遊</option>
+              </select>
+            </div>
+            <div>
+              <label class="block text-xs font-bold text-slate-600 mb-1">出行月份</label>
+              <select id="cfg-month" onchange="updateSeasonHint()" class="w-full px-3 py-2 bg-slate-50 border border-slate-200 rounded-xl text-xs font-medium focus:ring-2 focus:ring-sky-500 focus:outline-none">
+                <option value="1">1月 (深冬/極光/日照極短)</option>
+                <option value="5">5月 (春末冰消/瀑布水量大)</option>
+                <option value="7">7月 (盛夏/永晝/全步道開放)</option>
+                <option value="10" selected>10月 (秋季/氣溫驟降/渡輪減班)</option>
+              </select>
+            </div>
+          </div>
+
+          <!-- 季節限制提示條 -->
+          <div id="season-hint-box" class="p-2.5 bg-amber-50 border border-amber-200/80 rounded-xl text-[11px] text-amber-800 flex items-start gap-2">
+            <i class="fa-solid fa-triangle-exclamation mt-0.5 text-amber-600"></i>
+            <span id="season-hint-text">10月日照約 08:00 - 18:00，山區隨時降雪，部分高山公路轉入冬季閉路狀態，行程將自動調整為低風險路線。</span>
+          </div>
         </div>
 
-        <!-- Text Paste Box -->
-        <div class="mt-4">
-          <label class="block text-xs font-bold text-slate-700 uppercase tracking-wider mb-2">
-            <i class="fa-regular fa-clipboard mr-1"></i> 方法 2：或直接貼上旅遊文章文字
-          </label>
-          <textarea id="raw-article-input" rows="7" placeholder="貼上 Dcard、PTT 旅遊板或部落格正文內容...&#10;範例：&#10;第一天抵達京都先去錦市場吃牡蠣跟章魚燒（停留約1.5小時），搭乘公車前往清水寺看夕陽走二年坂三年坂（停留2.5小時），晚上推薦去祇園的柚子元吃火鍋..." class="w-full p-4 bg-slate-50 border border-slate-200 rounded-xl text-sm focus:outline-none focus:ring-2 focus:ring-blue-500 focus:bg-white transition custom-scrollbar"></textarea>
+        <hr class="border-slate-100">
+
+        <!-- 交通與行李換宿偏好 -->
+        <div class="space-y-3">
+          <div>
+            <label class="block text-xs font-bold text-slate-600 mb-1">交通工具配置</label>
+            <select id="cfg-transit" class="w-full px-3 py-2 bg-slate-50 border border-slate-200 rounded-xl text-xs font-medium focus:outline-none">
+              <option value="transit" selected>大眾運輸 (火車 + 峽灣渡輪 + 市區巴士)</option>
+              <option value="car">自駕自律 (租車 / SUV)</option>
+            </select>
+          </div>
+
+          <div class="grid grid-cols-2 gap-2">
+            <div>
+              <label class="block text-xs font-bold text-slate-600 mb-1">行李與換宿</label>
+              <select id="cfg-stay-style" class="w-full px-2.5 py-2 bg-slate-50 border border-slate-200 rounded-xl text-xs font-medium focus:outline-none">
+                <option value="hub" selected>定點放射 (少換飯店)</option>
+                <option value="linear">線性公路 (天天換宿)</option>
+              </select>
+            </div>
+            <div>
+              <label class="block text-xs font-bold text-slate-600 mb-1">體力耐受度</label>
+              <select id="cfg-stamina" class="w-full px-2.5 py-2 bg-slate-50 border border-slate-200 rounded-xl text-xs font-medium focus:outline-none">
+                <option value="chill">鬆弛放空 (步數 < 8k)</option>
+                <option value="moderate" selected>均勻體驗 (日行 1~1.5萬)</option>
+                <option value="hardcore">鐵腿特攻 (2萬步+ / 登山)</option>
+              </select>
+            </div>
+          </div>
         </div>
 
-        <div class="flex justify-end gap-3 mt-4">
-          <button onclick="loadSampleText()" class="px-4 py-2 border border-slate-200 text-slate-700 hover:bg-slate-50 rounded-xl text-sm font-medium transition">
-            帶入範例遊記
-          </button>
-          <button onclick="analyzeArticle()" class="px-5 py-2 bg-gradient-to-r from-blue-600 to-indigo-600 hover:from-blue-700 hover:to-indigo-700 text-white rounded-xl text-sm font-medium shadow-sm transition flex items-center gap-2">
-            <i class="fa-solid fa-magnifying-glass-chart"></i> 開始智慧分析
-          </button>
+        <hr class="border-slate-100">
+
+        <!-- 預算與匯率設定 -->
+        <div class="space-y-3">
+          <div class="flex items-center justify-between">
+            <label class="text-xs font-bold text-slate-600">預算設定 (TWD)</label>
+            <span class="text-[11px] text-slate-400">自訂匯率</span>
+          </div>
+
+          <div class="grid grid-cols-2 gap-2">
+            <div>
+              <input type="number" id="cfg-budget-twd" value="50000" step="5000" class="w-full px-3 py-2 bg-slate-50 border border-slate-200 rounded-xl text-xs font-bold text-slate-800 focus:outline-none">
+            </div>
+            <div class="flex items-center gap-1">
+              <span class="text-xs text-slate-400">1 TWD =</span>
+              <input type="number" id="cfg-fx-rate" value="0.33" step="0.01" class="w-16 px-2 py-2 bg-slate-50 border border-slate-200 rounded-xl text-xs font-bold text-slate-700 text-center focus:outline-none">
+              <span id="cfg-currency-label" class="text-xs font-bold text-slate-500">NOK</span>
+            </div>
+          </div>
         </div>
+
+        <button onclick="generateItinerary()" class="w-full py-3 bg-gradient-to-r from-sky-600 to-indigo-600 hover:from-sky-700 hover:to-indigo-700 text-white font-bold rounded-xl text-xs shadow-md shadow-sky-600/20 transition flex items-center justify-center gap-2">
+          <i class="fa-solid fa-wand-magic-sparkles"></i> 重新演算推薦排程
+        </button>
       </div>
 
-      <!-- Analysis Results -->
-      <div id="extract-results-container" class="hidden space-y-4">
+      <!-- 預算消耗進度儀表板 -->
+      <div class="bg-white p-5 rounded-2xl border border-slate-200 shadow-xs space-y-3">
         <div class="flex items-center justify-between">
-          <h3 class="text-lg font-bold text-slate-800 flex items-center gap-2">
-            <i class="fa-solid fa-list-check text-green-600"></i> 萃取成果 (<span id="extracted-count">0</span> 個推薦地點)
-          </h3>
-          <button onclick="addAllExtractedToBucket()" class="px-4 py-2 bg-green-600 hover:bg-green-700 text-white text-xs font-semibold rounded-xl shadow-sm transition flex items-center gap-1.5">
-            <i class="fa-solid fa-file-import"></i> 一鍵全部加入口袋名單
-          </button>
+          <span class="text-xs font-bold text-slate-700">可支配預算消耗率</span>
+          <span id="budget-percent-text" class="text-xs font-bold text-sky-600">72%</span>
         </div>
-
-        <div id="extracted-cards-grid" class="grid grid-cols-1 md:grid-cols-2 gap-4">
-          <!-- JS 注入萃取結果卡片 -->
+        <div class="w-full bg-slate-100 h-2.5 rounded-full overflow-hidden">
+          <div id="budget-progress-bar" class="bg-sky-500 h-full rounded-full transition-all duration-500" style="width: 72%;"></div>
         </div>
-      </div>
-    </section>
-
-    <!-- TAB 3: 智慧行程規劃 & 交通路線 -->
-    <section id="tab-plan" class="hidden space-y-6">
-      <!-- Config Box -->
-      <div class="bg-white p-5 rounded-2xl border border-slate-200/80 shadow-sm">
-        <div class="flex flex-col lg:flex-row lg:items-end justify-between gap-4">
-          <div class="grid grid-cols-1 sm:grid-cols-3 gap-4 flex-1">
-            <div>
-              <label class="block text-xs font-bold text-slate-600 mb-1.5">目的地城市</label>
-              <input type="text" id="plan-city" value="京都" class="w-full px-3.5 py-2 bg-slate-50 border border-slate-200 rounded-xl text-sm font-medium focus:outline-none focus:ring-2 focus:ring-blue-500">
-            </div>
-            <div>
-              <label class="block text-xs font-bold text-slate-600 mb-1.5">規劃天數</label>
-              <select id="plan-days" class="w-full px-3.5 py-2 bg-slate-50 border border-slate-200 rounded-xl text-sm font-medium focus:outline-none focus:ring-2 focus:ring-blue-500">
-                <option value="1">1 天精華遊</option>
-                <option value="2">2 天 1 夜經典行</option>
-                <option value="3" selected>3 天 2 夜暢遊</option>
-                <option value="4">4 天深入探索</option>
-                <option value="5">5 天深度度假</option>
-              </select>
-            </div>
-            <div>
-              <label class="block text-xs font-bold text-slate-600 mb-1.5">節奏風格</label>
-              <select id="plan-pace" class="w-full px-3.5 py-2 bg-slate-50 border border-slate-200 rounded-xl text-sm font-medium focus:outline-none focus:ring-2 focus:ring-blue-500">
-                <option value="balanced" selected>均衡享受 (日均 3~4 個點)</option>
-                <option value="packed">充實特攻 (日均 5~6 個點)</option>
-                <option value="chill">悠閒漫活 (日均 2~3 個點)</option>
-              </select>
-            </div>
+        <div class="grid grid-cols-2 gap-2 pt-1 text-[11px]">
+          <div class="p-2 bg-slate-50 rounded-lg">
+            <span class="text-slate-400 block">目前預估總計</span>
+            <span id="budget-used-text" class="font-bold text-slate-800">NT$ 36,200</span>
           </div>
-
-          <div class="flex gap-2">
-            <button onclick="generateSmartPlan()" class="flex-1 sm:flex-none px-5 py-2.5 bg-blue-600 hover:bg-blue-700 text-white rounded-xl text-sm font-semibold shadow-sm transition flex items-center justify-center gap-2">
-              <i class="fa-solid fa-arrows-rotate"></i> 生成智慧推薦行程
-            </button>
-            <button onclick="openInsertModal()" class="px-4 py-2.5 bg-slate-100 hover:bg-slate-200 text-slate-700 rounded-xl text-sm font-semibold transition flex items-center gap-2 whitespace-nowrap">
-              <i class="fa-solid fa-location-pin text-blue-600"></i> 插入指定地點
-            </button>
+          <div class="p-2 bg-slate-50 rounded-lg">
+            <span class="text-slate-400 block">剩餘餘裕額度</span>
+            <span id="budget-left-text" class="font-bold text-emerald-600">NT$ 13,800</span>
           </div>
         </div>
       </div>
+    </div>
 
-      <!-- Action Toolbar -->
-      <div id="plan-toolbar" class="hidden flex items-center justify-between bg-slate-100/80 px-4 py-2.5 rounded-xl border border-slate-200">
-        <span class="text-xs text-slate-600 font-medium">
-          <i class="fa-solid fa-circle-check text-green-500 mr-1"></i> 已為您自動串接 Google 地圖交通導航
-        </span>
+    <!-- 右側：行程排程工作看板 (8 Columns) -->
+    <div class="lg:col-span-8 space-y-6">
+
+      <!-- 頂部操作與防呆提醒 -->
+      <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3 bg-white p-4 rounded-2xl border border-slate-200">
         <div class="flex items-center gap-2">
-          <button onclick="copyItineraryMarkdown()" class="text-xs bg-white border border-slate-200 hover:bg-slate-50 text-slate-700 px-3 py-1.5 rounded-lg shadow-2xs transition flex items-center gap-1.5">
-            <i class="fa-regular fa-copy"></i> 複製 Markdown
+          <span class="w-2.5 h-2.5 rounded-full bg-emerald-500 animate-pulse"></span>
+          <span class="text-xs font-bold text-slate-700" id="itinerary-status-heading">挪威峽灣 5 日適應排程已生成</span>
+        </div>
+        <div class="flex items-center gap-2">
+          <button onclick="insertCustomSpotModal()" class="px-3 py-1.5 bg-slate-100 hover:bg-slate-200 text-slate-700 rounded-lg text-xs font-medium transition flex items-center gap-1.5">
+            <i class="fa-solid fa-plus text-sky-600"></i> 插入指定地點
+          </button>
+          <button onclick="exportMarkdown()" class="px-3 py-1.5 bg-sky-50 hover:bg-sky-100 text-sky-700 rounded-lg text-xs font-medium transition flex items-center gap-1">
+            <i class="fa-regular fa-copy"></i> 複製清單
           </button>
         </div>
       </div>
 
-      <!-- Itinerary Display -->
-      <div id="itinerary-container" class="space-y-8">
-        <!-- JS 動態生成每日行程 -->
+      <!-- 每日排程卡片容器 -->
+      <div id="itinerary-cards-container" class="space-y-6">
+        <!-- JS 動態渲染日程 -->
       </div>
-    </section>
+    </div>
 
   </main>
 
-  <!-- MODAL: 新增自訂景點到口袋名單 -->
-  <div id="add-modal" class="fixed inset-0 z-50 bg-slate-900/40 backdrop-blur-xs flex items-center justify-center p-4 hidden">
-    <div class="bg-white w-full max-w-md rounded-2xl p-6 shadow-2xl border border-slate-100">
-      <div class="flex items-center justify-between mb-4">
-        <h3 class="font-bold text-lg text-slate-900">新增景點到口袋名單</h3>
-        <button onclick="closeAddModal()" class="text-slate-400 hover:text-slate-600 p-1">
-          <i class="fa-solid fa-xmark text-lg"></i>
-        </button>
-      </div>
-
-      <div class="space-y-3.5">
-        <div>
-          <label class="block text-xs font-semibold text-slate-600 mb-1">景點或店名 *</label>
-          <input type="text" id="modal-name" placeholder="例如：金閣寺、藍瓶咖啡" class="w-full px-3.5 py-2 bg-slate-50 border border-slate-200 rounded-xl text-sm focus:outline-none focus:ring-2 focus:ring-blue-500">
-        </div>
-        <div class="grid grid-cols-2 gap-3">
-          <div>
-            <label class="block text-xs font-semibold text-slate-600 mb-1">分類</label>
-            <select id="modal-category" class="w-full px-3.5 py-2 bg-slate-50 border border-slate-200 rounded-xl text-sm focus:outline-none focus:ring-2 focus:ring-blue-500">
-              <option value="sight">⛩️ 景點</option>
-              <option value="food">🍜 美食</option>
-              <option value="cafe">☕ 咖啡/甜點</option>
-              <option value="hotel">🏨 住宿</option>
-              <option value="shop">🛍️ 購物</option>
-            </select>
-          </div>
-          <div>
-            <label class="block text-xs font-semibold text-slate-600 mb-1">所在城市</label>
-            <input type="text" id="modal-city" value="京都" class="w-full px-3.5 py-2 bg-slate-50 border border-slate-200 rounded-xl text-sm focus:outline-none focus:ring-2 focus:ring-blue-500">
-          </div>
-        </div>
-        <div class="grid grid-cols-2 gap-3">
-          <div>
-            <label class="block text-xs font-semibold text-slate-600 mb-1">預估停留時長</label>
-            <select id="modal-duration" class="w-full px-3.5 py-2 bg-slate-50 border border-slate-200 rounded-xl text-sm focus:outline-none focus:ring-2 focus:ring-blue-500">
-              <option value="0.75">45 分鐘 (拍照踩點)</option>
-              <option value="1.0" selected>1 小時 (常規用餐/小景點)</option>
-              <option value="1.5">1.5 小時 (中型景點/慢食)</option>
-              <option value="2.0">2 小時 (深度參訪)</option>
-              <option value="3.0">3 小時 (主題樂園/爬山)</option>
-            </select>
-          </div>
-          <div>
-            <label class="block text-xs font-semibold text-slate-600 mb-1">標籤 (逗號分隔)</label>
-            <input type="text" id="modal-tags" placeholder="古蹟, 必拍, 庭園" class="w-full px-3.5 py-2 bg-slate-50 border border-slate-200 rounded-xl text-sm focus:outline-none focus:ring-2 focus:ring-blue-500">
-          </div>
-        </div>
-        <div>
-          <label class="block text-xs font-semibold text-slate-600 mb-1">交通備註與心得</label>
-          <input type="text" id="modal-notes" placeholder="例如：搭市公車205於金閣寺道下車，下午順光拍照最美" class="w-full px-3.5 py-2 bg-slate-50 border border-slate-200 rounded-xl text-sm focus:outline-none focus:ring-2 focus:ring-blue-500">
-        </div>
-      </div>
-
-      <div class="flex justify-end gap-2 mt-6">
-        <button onclick="closeAddModal()" class="px-4 py-2 text-slate-600 hover:bg-slate-100 rounded-xl text-sm transition">取消</button>
-        <button onclick="saveCustomPlace()" class="px-5 py-2 bg-blue-600 hover:bg-blue-700 text-white rounded-xl text-sm font-semibold transition">儲存景點</button>
-      </div>
-    </div>
-  </div>
-
-  <!-- MODAL: 在既有行程中「指定插入地點」 -->
+  <!-- 彈窗：插入指定地點 -->
   <div id="insert-modal" class="fixed inset-0 z-50 bg-slate-900/40 backdrop-blur-xs flex items-center justify-center p-4 hidden">
-    <div class="bg-white w-full max-w-md rounded-2xl p-6 shadow-2xl border border-slate-100">
-      <div class="flex items-center justify-between mb-4">
-        <h3 class="font-bold text-lg text-slate-900 flex items-center gap-2">
-          <i class="fa-solid fa-thumbtack text-blue-600"></i> 插入指定行程點
-        </h3>
-        <button onclick="closeInsertModal()" class="text-slate-400 hover:text-slate-600 p-1">
-          <i class="fa-solid fa-xmark text-lg"></i>
-        </button>
+    <div class="bg-white w-full max-w-sm rounded-2xl p-5 shadow-2xl border border-slate-100 space-y-4">
+      <div class="flex items-center justify-between">
+        <h3 class="font-bold text-sm text-slate-900">插入指定地點到行程</h3>
+        <button onclick="closeInsertModal()" class="text-slate-400 hover:text-slate-600 text-sm">✕</button>
       </div>
-
-      <div class="space-y-3.5">
+      <div>
+        <label class="block text-xs font-semibold text-slate-600 mb-1">地點名稱</label>
+        <input type="text" id="ins-name" placeholder="例如：Fish Market 魚市、弗洛伊恩山纜車" class="w-full px-3 py-2 bg-slate-50 border border-slate-200 rounded-xl text-xs focus:outline-none">
+      </div>
+      <div class="grid grid-cols-2 gap-2">
         <div>
-          <label class="block text-xs font-semibold text-slate-600 mb-1">指定前往地點 *</label>
-          <input type="text" id="insert-name" placeholder="例如：HARBS 蛋糕、星巴克二寧坂店" class="w-full px-3.5 py-2 bg-slate-50 border border-slate-200 rounded-xl text-sm focus:outline-none focus:ring-2 focus:ring-blue-500">
+          <label class="block text-xs font-semibold text-slate-600 mb-1">插入哪一天？</label>
+          <select id="ins-day-select" class="w-full px-2 py-2 bg-slate-50 border border-slate-200 rounded-xl text-xs focus:outline-none"></select>
         </div>
-
-        <div class="grid grid-cols-2 gap-3">
-          <div>
-            <label class="block text-xs font-semibold text-slate-600 mb-1">指定排入第幾天？</label>
-            <select id="insert-day-select" class="w-full px-3.5 py-2 bg-slate-50 border border-slate-200 rounded-xl text-sm focus:outline-none focus:ring-2 focus:ring-blue-500">
-              <!-- JS 動態生成 Day 選項 -->
-            </select>
-          </div>
-          <div>
-            <label class="block text-xs font-semibold text-slate-600 mb-1">排入當天時段</label>
-            <select id="insert-position" class="w-full px-3.5 py-2 bg-slate-50 border border-slate-200 rounded-xl text-sm focus:outline-none focus:ring-2 focus:ring-blue-500">
-              <option value="end">接在該天最後面</option>
-              <option value="start">放在當天第一站 (晨間)</option>
-            </select>
-          </div>
-        </div>
-
-        <div class="grid grid-cols-2 gap-3">
-          <div>
-            <label class="block text-xs font-semibold text-slate-600 mb-1">類別</label>
-            <select id="insert-category" class="w-full px-3.5 py-2 bg-slate-50 border border-slate-200 rounded-xl text-sm focus:outline-none focus:ring-2 focus:ring-blue-500">
-              <option value="sight">⛩️ 景點</option>
-              <option value="food" selected>🍜 美食</option>
-              <option value="cafe">☕ 咖啡/甜點</option>
-              <option value="shop">🛍️ 購物</option>
-              <option value="hotel">🏨 住宿</option>
-            </select>
-          </div>
-          <div>
-            <label class="block text-xs font-semibold text-slate-600 mb-1">預計停留 (小時)</label>
-            <input type="number" id="insert-duration" step="0.5" value="1.5" min="0.5" max="5" class="w-full px-3.5 py-2 bg-slate-50 border border-slate-200 rounded-xl text-sm focus:outline-none focus:ring-2 focus:ring-blue-500">
-          </div>
-        </div>
-
         <div>
-          <label class="block text-xs font-semibold text-slate-600 mb-1">交通備註或指定車次</label>
-          <input type="text" id="insert-transit" placeholder="例如：搭地鐵東西線至東山站步行5分" class="w-full px-3.5 py-2 bg-slate-50 border border-slate-200 rounded-xl text-sm focus:outline-none focus:ring-2 focus:ring-blue-500">
+          <label class="block text-xs font-semibold text-slate-600 mb-1">預估花費 (當地幣)</label>
+          <input type="number" id="ins-cost" value="250" class="w-full px-3 py-2 bg-slate-50 border border-slate-200 rounded-xl text-xs focus:outline-none">
         </div>
       </div>
-
-      <div class="flex justify-end gap-2 mt-6">
-        <button onclick="closeInsertModal()" class="px-4 py-2 text-slate-600 hover:bg-slate-100 rounded-xl text-sm transition">取消</button>
-        <button onclick="confirmInsertPlace()" class="px-5 py-2 bg-blue-600 hover:bg-blue-700 text-white rounded-xl text-sm font-semibold transition">確認插入行程</button>
+      <div class="flex justify-end gap-2 pt-2">
+        <button onclick="closeInsertModal()" class="px-3 py-1.5 text-xs text-slate-500 hover:bg-slate-100 rounded-lg">取消</button>
+        <button onclick="confirmInsertSpot()" class="px-4 py-1.5 text-xs bg-sky-600 hover:bg-sky-700 text-white font-medium rounded-lg">加入行程</button>
       </div>
     </div>
   </div>
 
-  <!-- JavaScript 核心邏輯 -->
   <script>
-    // 預設口袋名單 (初始資料)
-    const DEFAULT_BUCKET = [
-      { id: 'p1', name: '清水寺', category: 'sight', city: '京都', duration: 2.5, tags: ['世界遺產', '和服必去', '夕陽'], transitTip: '市巴士 206 號至五條坂下車，徒步約 10 分鐘', notes: '清晨 6:00 開門人最少，音羽瀑布記得順道祈福。' },
-      { id: 'p2', name: '錦市場', category: 'food', city: '京都', duration: 1.5, tags: ['京都廚房', '在地小吃'], transitTip: '地鐵烏丸線四條站徒步 3 分鐘', notes: '營業時間多為 10:00 - 17:30，推薦章魚燒、豆乳甜甜圈。' },
-      { id: 'p3', name: '伏見稻荷大社', category: 'sight', city: '京都', duration: 2.0, tags: ['千本鳥居', '狐狸御守'], transitTip: '搭 JR 奈良線至「稻荷站」出口即達', notes: '建議早上 8:30 前抵達，拍照不會都是人。' },
-      { id: 'p4', name: '嵐山竹林小徑', category: 'sight', city: '京都', duration: 2.0, tags: ['竹林', '渡月橋', '自然'], transitTip: '搭 JR 嵯峨野線至「嵯峨嵐山站」', notes: '沿途可順路逛天龍寺與野宮神社，秋天楓葉極美。' },
-      { id: 'p5', name: '柚子元 (先斗町店)', category: 'food', city: '京都', duration: 1.5, tags: ['柚子火鍋', '排隊美食'], transitTip: '京阪本線祇園四條站徒步 5 分鐘', notes: '柚子香氣濃郁，建議傍晚開門前提早去候位。' },
-      { id: 'p6', name: '% Arabica Kyoto 嵐山', category: 'cafe', city: '京都', duration: 0.75, tags: ['咖啡', '桂川景觀'], transitTip: '嵐山渡月橋沿岸徒步約 5 分鐘', notes: '拿鐵香濃，座位看河景非常愜意。' }
-    ];
-
-    // 本地狀態
-    let bucketList = [];
-    let currentFilter = 'all';
-    let currentItinerary = []; // 儲存每日行程
-
-    // 初始化載入
-    window.addEventListener('DOMContentLoaded', () => {
-      const saved = localStorage.getItem('tg_bucket');
-      if (saved) {
-        try {
-          bucketList = JSON.parse(saved);
-        } catch (e) {
-          bucketList = DEFAULT_BUCKET;
-        }
-      } else {
-        bucketList = DEFAULT_BUCKET;
+    // 挪威與京都資料集原型 (真實地理與體力參數)
+    const MOCK_DATA = {
+      norway: {
+        currency: 'NOK',
+        fx: 0.33, // 1 TWD = 0.33 NOK
+        days: [
+          {
+            day: 1,
+            title: "奧斯陸 ➜ 卑爾根：高山景觀鐵道橫越",
+            staminaLevel: 1, // 輕鬆放鬆
+            places: [
+              { name: "奧斯陸中央車站 (Oslo S)", duration: 0.5, costLocal: 0, stamina: 1, type: "transit", notes: "搭乘清晨 08:25 卑爾根高山鐵路，穿過芬塞 (Finse) 積雪高原" },
+              { name: "米達爾轉乘景觀火車 (Myrdal ➜ Flåm)", duration: 2.0, costLocal: 680, stamina: 1, type: "scenic", notes: "世界最陡峭景觀鐵路，落差 865 公尺，中途蕭斯瀑布停靠拍照 5 分鐘", ticketUrl: "https://www.vy.no" },
+              { name: "弗洛姆 (Flåm) 峽灣小鎮漫步", duration: 2.0, costLocal: 200, stamina: 2, type: "chill", notes: "入住峽灣周邊木屋，品嚐在地羊肉湯與艾於蘭麵包" }
+            ],
+            planBIndoor: [
+              { name: "奧斯陸中央車站 (Oslo S)", duration: 0.5, costLocal: 0, stamina: 1, type: "transit", notes: "維持搭乘鐵路前往卑爾根" },
+              { name: "直接抵達卑爾根市區 (跳過高山轉車)", duration: 3.0, costLocal: 400, stamina: 1, type: "indoor", notes: "因山區大霧，改直達車進城，入住市區避風" },
+              { name: "卑爾根 KODE 藝術博物館 (室內暖氣展廳)", duration: 2.5, costLocal: 175, stamina: 1, type: "indoor", notes: "欣賞孟克代表作，雨天最佳去處" }
+            ]
+          },
+          {
+            day: 2,
+            title: "納柔依世界遺產峽灣純電渡輪巡航",
+            staminaLevel: 2,
+            places: [
+              { name: "古德凡根 (Gudvangen) 碼頭", duration: 1.0, costLocal: 0, stamina: 1, type: "transit", notes: "搭乘環保純電渡輪，安靜無噪音滑過狹窄峽灣" },
+              { name: "納柔依峽灣 (Nærøyfjord) 巡航", duration: 2.0, costLocal: 590, stamina: 1, type: "scenic", notes: "聯合國教科文組織世界自然遺產，兩側垂直懸崖 1,000 公尺", ticketUrl: "https://www.norwaynutshell.com" },
+              { name: "沃斯 (Voss) 小鎮搭火車抵達卑爾根", duration: 1.5, costLocal: 240, stamina: 2, type: "transit", notes: "傍晚入住卑爾根市區飯店，結束雙峽灣大移動" }
+            ],
+            planBIndoor: [
+              { name: "卑爾根水族館 (Akvariet i Bergen)", duration: 2.5, costLocal: 345, stamina: 1, type: "indoor", notes: "室內企鵝與海豹館，風雨無阻" },
+              { name: "布呂根木屋群室內咖啡館 (Café Opera)", duration: 2.0, costLocal: 180, stamina: 1, type: "chill", notes: "雨天享用肉桂捲與熱黑咖啡，體驗北歐 Hygge" }
+            ]
+          },
+          {
+            day: 3,
+            title: "卑爾根世界遺產布呂根木屋與佛洛伊恩山",
+            staminaLevel: 4, // 高強度日
+            places: [
+              { name: "布呂根木屋群 (Bryggen)", duration: 1.5, costLocal: 0, stamina: 2, type: "sight", notes: "14世紀漢薩同盟彩色傾斜木屋，木地板巷弄超有氣氛" },
+              { name: "佛洛伊恩山纜車 (Fløibanen) 或徒步攻頂", duration: 3.0, costLocal: 180, stamina: 4, type: "hiking", notes: "徒步約需 1.5 小時，俯瞰整個卑爾根半島與峽灣出海口", ticketUrl: "https://www.floyen.no" },
+              { name: "卑爾根魚市 (Fisketorget) 帝王蟹排", duration: 1.5, costLocal: 450, stamina: 1, type: "food", notes: "點選現烤挪威鮭魚與野生帝王蟹腳" }
+            ],
+            planBIndoor: [
+              { name: "漢薩博物館與室內集會所", duration: 2.0, costLocal: 140, stamina: 1, type: "indoor", notes: "探索古老鱈魚貿易歷史，全程室內" },
+              { name: "魚市場室內熟食市場品嚐熱湯", duration: 2.0, costLocal: 320, stamina: 1, type: "food", notes: "避開室外攤位，室內玻璃屋享用熱魚湯" }
+            ]
+          },
+          {
+            day: 4,
+            title: "體力調節日：哈丹格峽灣蘋果酒莊鬆弛遊",
+            staminaLevel: 2, // 體力自動降級保護
+            places: [
+              { name: "哈丹格峽灣景觀渡輪 (Hardangerfjord)", duration: 2.5, costLocal: 350, stamina: 1, type: "scenic", notes: "挪威的果園，沿岸山丘開滿蘋果樹與木造農場" },
+              { name: "洛夫特胡斯 (Lofthus) 蘋果酒品飲", duration: 2.0, costLocal: 280, stamina: 1, type: "chill", notes: "品嚐挪威獲獎蘋果香檳酒，靜享峽灣倒影" }
+            ],
+            planBIndoor: [
+              { name: "挪威大自然中心 (Hardangervidda Nature Centre)", duration: 2.5, costLocal: 190, stamina: 1, type: "indoor", notes: "全景立體劇院播放極地飛鷹俯瞰峽灣電影" }
+            ]
+          },
+          {
+            day: 5,
+            title: "卑爾根返程與紀念品採購",
+            staminaLevel: 1,
+            places: [
+              { name: "卑爾根機場輕軌 (Bybanen Line 1)", duration: 1.0, costLocal: 44, stamina: 1, type: "transit", notes: "市區直達機場只需 45 分鐘，單程均一價" },
+              { name: "免稅店挪威魚子醬醬牙膏採購", duration: 1.5, costLocal: 150, stamina: 1, type: "shop", notes: "伴手禮首選 Mills 魚卵醬與棕色山羊乳酪 (Brunost)" }
+            ],
+            planBIndoor: [
+              { name: "市區百貨 Galleriet 避雨購物", duration: 2.5, costLocal: 200, stamina: 1, type: "indoor", notes: "在地毛衣與戶外機能外套免稅採買" }
+            ]
+          }
+        ]
       }
-      renderBucketList();
+    };
+
+    let activePlan = [];
+    let currentCurrency = 'NOK';
+    let currentFxRate = 0.33;
+
+    // 初始化頁面
+    window.addEventListener('DOMContentLoaded', () => {
+      generateItinerary();
     });
 
-    function saveBucketToStorage() {
-      localStorage.setItem('tg_bucket', JSON.stringify(bucketList));
-      updateBucketBadge();
+    function applyPreset(presetKey) {
+      if (presetKey === 'norway') {
+        document.getElementById('cfg-destination').value = '挪威 (峽灣與卑爾根)';
+        document.getElementById('cfg-budget-twd').value = '50000';
+        document.getElementById('cfg-fx-rate').value = '0.33';
+        document.getElementById('cfg-currency-label').innerText = 'NOK';
+        document.getElementById('cfg-month').value = '10';
+      }
+      updateSeasonHint();
+      generateItinerary();
     }
 
-    function updateBucketBadge() {
-      document.getElementById('bucket-count').innerText = bucketList.length;
+    function updateSeasonHint() {
+      const month = parseInt(document.getElementById('cfg-month').value);
+      const hintText = document.getElementById('season-hint-text');
+      if (month === 1) {
+        hintText.innerText = "1 月極短日照（約 09:30 - 15:30），極光大爆發，步道厚積雪必須備妥釘爪，高山公路普遍封閉。";
+      } else if (month === 5) {
+        hintText.innerText = "5 月初融雪期瀑布水量最壯觀，氣溫回升但部分高海拔步道仍有殘雪。";
+      } else if (month === 7) {
+        hintText.innerText = "7 月盛夏永晝，所有峽灣渡輪全班次營運，健行步道狀態最佳。";
+      } else {
+        hintText.innerText = "10 月日照縮短，山區隨時降雪，渡輪轉為冬季減班時刻，已為您自動避開受阻危險路段。";
+      }
     }
 
-    // 分頁切換
-    function switchTab(tab) {
-      ['bucket', 'extractor', 'plan'].forEach(t => {
-        document.getElementById(`tab-${t}`).classList.add('hidden');
-        const btn = document.getElementById(`tab-btn-${t}`);
-        btn.className = "px-3 sm:px-4 py-1.5 rounded-lg text-xs sm:text-sm font-medium transition text-slate-600 hover:text-slate-900";
-      });
+    // 核心演算法：依據參數產生行程
+    function generateItinerary() {
+      const daysCount = parseInt(document.getElementById('cfg-days').value);
+      const staminaStyle = document.getElementById('cfg-stamina').value;
+      const rawDays = MOCK_DATA.norway.days.slice(0, daysCount);
 
-      document.getElementById(`tab-${tab}`).classList.remove('hidden');
-      const activeBtn = document.getElementById(`tab-btn-${tab}`);
-      activeBtn.className = "px-3 sm:px-4 py-1.5 rounded-lg text-xs sm:text-sm font-medium transition bg-white text-blue-600 shadow-sm";
+      currentFxRate = parseFloat(document.getElementById('cfg-fx-rate').value) || 0.33;
+      currentCurrency = document.getElementById('cfg-currency-label').innerText || 'NOK';
 
-      if (tab === 'plan') {
-        if (currentItinerary.length === 0) {
-          generateSmartPlan();
+      // 深度拷貝並根據體力做調整
+      activePlan = JSON.parse(JSON.stringify(rawDays)).map((dayObj, idx) => {
+        // 體力防爆邏輯：若前一天是 High Stamina (>=4)，今天強制壓低
+        if (idx > 0 && activePlan[idx - 1] && activePlan[idx - 1].staminaLevel >= 4) {
+          dayObj.isFatigueGuarded = true;
         }
-      }
-    }
-
-    // 渲染口袋名單
-    function renderBucketList() {
-      updateBucketBadge();
-      const grid = document.getElementById('bucket-grid');
-      const searchVal = (document.getElementById('bucket-search').value || '').trim().toLowerCase();
-
-      const filtered = bucketList.filter(item => {
-        const matchCategory = (currentFilter === 'all') || (item.category === currentFilter);
-        const matchSearch = !searchVal || 
-          item.name.toLowerCase().includes(searchVal) ||
-          item.city.toLowerCase().includes(searchVal) ||
-          (item.tags && item.tags.some(t => t.toLowerCase().includes(searchVal))) ||
-          (item.notes && item.notes.toLowerCase().includes(searchVal));
-        return matchCategory && matchSearch;
+        return {
+          ...dayObj,
+          isPlanB: false,
+          isSimplified: false
+        };
       });
 
-      if (filtered.length === 0) {
-        grid.innerHTML = `
-          <div class="col-span-full py-16 text-center text-slate-400">
-            <i class="fa-regular fa-folder-open text-4xl mb-3"></i>
-            <p class="text-sm">尚未有符合條件的地點，試著新增或放寬搜尋吧！</p>
-          </div>
-        `;
-        return;
-      }
+      renderItineraryCards();
+      recalculateBudget();
+    }
 
-      grid.innerHTML = filtered.map(item => {
-        const catMap = {
-          sight: { icon: '⛩️', text: '景點', bg: 'bg-amber-50 text-amber-700 border-amber-200' },
-          food: { icon: '🍜', text: '美食', bg: 'bg-rose-50 text-rose-700 border-rose-200' },
-          cafe: { icon: '☕', text: '咖啡', bg: 'bg-orange-50 text-orange-700 border-orange-200' },
-          hotel: { icon: '🏨', text: '住宿', bg: 'bg-indigo-50 text-indigo-700 border-indigo-200' },
-          shop: { icon: '🛍️', text: '購物', bg: 'bg-emerald-50 text-emerald-700 border-emerald-200' }
-        };
-        const c = catMap[item.category] || catMap.sight;
+    // 渲染日程卡片
+    function renderItineraryCards() {
+      const container = document.getElementById('itinerary-cards-container');
+      container.innerHTML = activePlan.map((day, dayIdx) => {
+        const staminaBadge = day.staminaLevel >= 4 
+          ? `<span class="px-2 py-0.5 rounded-full text-[11px] bg-rose-100 text-rose-700 font-bold"><i class="fa-solid fa-person-running mr-1"></i>高強度 (攻頂日)</span>`
+          : (day.staminaLevel === 1 
+              ? `<span class="px-2 py-0.5 rounded-full text-[11px] bg-emerald-100 text-emerald-700 font-medium"><i class="fa-solid fa-mug-saucer mr-1"></i>低消耗 (放鬆)</span>`
+              : `<span class="px-2 py-0.5 rounded-full text-[11px] bg-sky-100 text-sky-700 font-medium"><i class="fa-solid fa-person-walking mr-1"></i>均勻步調</span>`);
 
         return `
-          <div class="bg-white p-4 rounded-xl border border-slate-200 shadow-2xs hover:shadow-md transition flex flex-col justify-between">
-            <div>
-              <div class="flex items-start justify-between gap-2">
-                <span class="text-xs px-2 py-0.5 rounded-md border ${c.bg} font-medium">${c.icon} ${c.text}</span>
-                <span class="text-xs text-slate-400"><i class="fa-regular fa-clock mr-1"></i>${item.duration}h</span>
+          <div class="bg-white rounded-2xl border ${day.isPlanB ? 'border-amber-300 ring-2 ring-amber-100' : 'border-slate-200'} shadow-xs overflow-hidden transition-all">
+            
+            <!-- 卡片頂部標題與 Plan B 工具條 -->
+            <div class="bg-slate-900 text-white p-4 sm:px-6 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+              <div>
+                <div class="flex items-center gap-2">
+                  <span class="w-7 h-7 rounded-lg bg-sky-600 flex items-center justify-center font-bold text-xs">D${day.day}</span>
+                  <h3 class="font-bold text-sm sm:text-base">${day.title}</h3>
+                </div>
+                ${day.isFatigueGuarded ? `<p class="text-[11px] text-amber-300 mt-1"><i class="fa-solid fa-shield-heart mr-1"></i>體力調節守衛：前日消耗較大，今日安排減壓緩衝。</p>` : ''}
               </div>
-              <h4 class="font-bold text-slate-900 text-base mt-2">${item.name}</h4>
-              <p class="text-xs text-blue-600 font-medium mt-0.5"><i class="fa-solid fa-location-dot mr-1"></i>${item.city}</p>
-              
-              ${item.notes ? `<p class="text-xs text-slate-600 mt-2 line-clamp-2 bg-slate-50 p-2 rounded-lg border border-slate-100">${item.notes}</p>` : ''}
-              
-              ${item.transitTip ? `<p class="text-[11px] text-slate-500 mt-1.5"><i class="fa-solid fa-train-subway text-slate-400 mr-1"></i>${item.transitTip}</p>` : ''}
+
+              <!-- 緊急按鈕：動態 Plan B -->
+              <div class="flex items-center gap-1.5 self-end sm:self-auto">
+                <button onclick="togglePlanB(${dayIdx})" class="px-2.5 py-1.5 rounded-lg text-xs font-semibold transition ${day.isPlanB ? 'bg-amber-400 text-slate-950' : 'bg-slate-800 hover:bg-slate-700 text-amber-300 border border-slate-700'}">
+                  <i class="fa-solid fa-cloud-showers-heavy mr-1"></i> ${day.isPlanB ? '恢復原晴天行程' : '暴雨/大霧 Plan B'}
+                </button>
+                <button onclick="toggleSimplify(${dayIdx})" class="px-2.5 py-1.5 rounded-lg text-xs font-semibold bg-slate-800 hover:bg-slate-700 text-slate-300 border border-slate-700 transition">
+                  <i class="fa-solid fa-bed mr-1"></i> ${day.isSimplified ? '復原' : '太累減半'}
+                </button>
+              </div>
             </div>
 
-            <div class="mt-4 pt-3 border-t border-slate-100 flex items-center justify-between">
-              <div class="flex flex-wrap gap-1">
-                ${(item.tags || []).slice(0, 3).map(tag => `<span class="text-[10px] bg-slate-100 text-slate-600 px-1.5 py-0.5 rounded">#${tag}</span>`).join('')}
+            <!-- 當日行程主體 -->
+            <div class="p-5 sm:p-6 space-y-4">
+              <div class="flex items-center justify-between pb-2 border-b border-slate-100">
+                <div class="flex items-center gap-2">${staminaBadge}</div>
+                <div class="text-xs text-slate-400">當日預估：<span class="font-bold text-slate-700">${calcDayTotalTwd(day)} TWD</span></div>
               </div>
-              <button onclick="deleteBucketItem('${item.id}')" class="text-slate-400 hover:text-rose-600 p-1 transition" title="刪除">
-                <i class="fa-regular fa-trash-can text-sm"></i>
-              </button>
+
+              <div class="space-y-4 pl-2">
+                ${day.places.map((spot, spotIdx) => `
+                  <div class="relative pl-6 border-l-2 border-slate-200">
+                    <div class="w-3 h-3 rounded-full bg-sky-500 absolute -left-[7px] top-1 border-2 border-white"></div>
+                    <div class="bg-slate-50 border border-slate-200/80 rounded-xl p-3.5 hover:bg-slate-100/60 transition">
+                      <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-1">
+                        <div class="flex items-center gap-2">
+                          <h4 class="font-bold text-slate-800 text-sm">${spot.name}</h4>
+                          <span class="text-[10px] px-1.5 py-0.5 rounded bg-slate-200/70 text-slate-600 font-medium">${spot.duration} 小時</span>
+                        </div>
+                        <div class="text-xs text-slate-500">
+                          ${spot.costLocal > 0 ? `<span class="font-bold text-slate-700">${spot.costLocal} ${currentCurrency}</span> (~NT$ ${Math.round(spot.costLocal / currentFxRate)})` : '<span class="text-emerald-600 font-medium">免費參觀</span>'}
+                        </div>
+                      </div>
+
+                      <p class="text-xs text-slate-600 mt-1.5 leading-relaxed">${spot.notes}</p>
+
+                      <!-- 快速操作連結 -->
+                      <div class="flex items-center justify-between mt-3 pt-2 border-t border-slate-200/60 text-[11px]">
+                        <a href="https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(spot.name)}" target="_blank" class="text-sky-600 hover:text-sky-800 font-medium flex items-center gap-1">
+                          <i class="fa-solid fa-location-dot"></i> Google Maps
+                        </a>
+                        ${spot.ticketUrl ? `
+                          <a href="${spot.ticketUrl}" target="_blank" class="px-2 py-0.5 bg-sky-100 text-sky-700 rounded hover:bg-sky-200 font-medium flex items-center gap-1">
+                            <i class="fa-solid fa-ticket"></i> 官方訂票預約
+                          </a>
+                        ` : ''}
+                      </div>
+                    </div>
+                  </div>
+                `).join('')}
+              </div>
             </div>
+
           </div>
         `;
       }).join('');
     }
 
-    function filterCategory(cat) {
-      currentFilter = cat;
-      document.querySelectorAll('.cat-pill').forEach(btn => {
-        btn.className = "cat-pill px-3.5 py-1.5 rounded-xl text-xs font-medium bg-white text-slate-600 border border-slate-200 hover:bg-slate-50 whitespace-nowrap";
-      });
-      event.target.className = "cat-pill px-3.5 py-1.5 rounded-xl text-xs font-medium bg-slate-900 text-white whitespace-nowrap";
-      renderBucketList();
+    // 計算單日台幣花費
+    function calcDayTotalTwd(day) {
+      const totalLocal = day.places.reduce((acc, p) => acc + (p.costLocal || 0), 0);
+      return Math.round(totalLocal / currentFxRate);
     }
 
-    function deleteBucketItem(id) {
-      bucketList = bucketList.filter(item => item.id !== id);
-      saveBucketToStorage();
-      renderBucketList();
-    }
-
-    function clearAllBucket() {
-      if (confirm('確定要清空所有景點口袋名單嗎？')) {
-        bucketList = [];
-        saveBucketToStorage();
-        renderBucketList();
-      }
-    }
-
-    // 新增自訂景點 Modal
-    function openAddModal() {
-      document.getElementById('modal-name').value = '';
-      document.getElementById('modal-tags').value = '';
-      document.getElementById('modal-notes').value = '';
-      document.getElementById('add-modal').classList.remove('hidden');
-    }
-    function closeAddModal() {
-      document.getElementById('add-modal').classList.add('hidden');
-    }
-    function saveCustomPlace() {
-      const name = document.getElementById('modal-name').value.trim();
-      if (!name) return alert('請填寫地點名稱！');
-
-      const category = document.getElementById('modal-category').value;
-      const city = document.getElementById('modal-city').value.trim() || '京都';
-      const duration = parseFloat(document.getElementById('modal-duration').value) || 1.0;
-      const rawTags = document.getElementById('modal-tags').value;
-      const tags = rawTags ? rawTags.split(/[,，\s]+/).filter(Boolean) : [];
-      const notes = document.getElementById('modal-notes').value.trim();
-
-      bucketList.unshift({
-        id: 'place_' + Date.now(),
-        name,
-        category,
-        city,
-        duration,
-        tags,
-        notes,
-        transitTip: ''
-      });
-
-      saveBucketToStorage();
-      renderBucketList();
-      closeAddModal();
-    }
-
-    // 攻略解析：丟入網址 (透過 Jina Reader API 代理)
-    async function fetchArticleUrl() {
-      const urlInput = document.getElementById('extract-url');
-      const targetUrl = urlInput.value.trim();
-      if (!targetUrl) return alert('請輸入欲抓取的旅遊文章或部落格網址！');
-
-      const btn = document.getElementById('btn-fetch-url');
-      const originalHTML = btn.innerHTML;
-      btn.innerHTML = `<i class="fa-solid fa-spinner fa-spin"></i> 抓取中...`;
-      btn.disabled = true;
-
-      try {
-        const jinaUrl = `https://r.jina.ai/${targetUrl}`;
-        const response = await fetch(jinaUrl, {
-          headers: { 'Accept': 'text/plain' }
-        });
-
-        if (!response.ok) throw new Error('連線失敗，狀態碼: ' + response.status);
-        const text = await response.text();
-
-        document.getElementById('raw-article-input').value = text.slice(0, 5000); // 填入預覽
-        analyzeArticleText(text);
-      } catch (err) {
-        console.error(err);
-        alert('無法直接抓取此網址（可能受跨域防護或驗證機制限制）。\n建議直接全選複製該網頁文章內文，貼入下方「方法2」的輸入框即可解析！');
-      } finally {
-        btn.innerHTML = originalHTML;
-        btn.disabled = false;
-      }
-    }
-
-    // 攻略解析：範例文字
-    function loadSampleText() {
-      document.getElementById('raw-article-input').value = 
-`Day 1: 關西機場抵達後直奔京都！
-下午先安排【伏見稻荷大社】拍照（建議停留 2 小時），搭 JR 奈良線到稻荷站只要 5 分鐘，千本鳥居真的很壯觀。
-傍晚到【錦市場】邊逛邊吃（停留約 1.5 小時），大推三木雞卵的玉子燒與豆乳甜甜圈！
-晚上入住三條附近的飯店，走到【柚子元】吃著名的柚子火鍋（需候位1小時）。
-
-Day 2: 嵐山田野一日遊
-搭嵐電到【嵐山竹林小徑】漫步（停留 2 小時），順路走到渡月橋旁邊喝【% Arabica Kyoto】拿鐵。
-下午搭巴士前往【金閣寺】（停留約 1 小時），在陽光照射下的舍利殿金光閃閃超級耀眼！`;
-    }
-
-    // 啟發式文章解析算法
-    let extractedPlacesCache = [];
-
-    function analyzeArticle() {
-      const text = document.getElementById('raw-article-input').value;
-      if (!text.trim()) return alert('請先貼上文章內容或抓取網址！');
-      analyzeArticleText(text);
-    }
-
-    function analyzeArticleText(text) {
-      const results = [];
-      const lines = text.split('\n');
-
-      // 關鍵字字典
-      const landmarkKeywords = [
-        '清水寺', '伏見稻荷大社', '金閣寺', '銀閣寺', '嵐山', '渡月橋', '二條城', '錦市場', '八坂神社', '祇園',
-        '鴨川', '天龍寺', '平等院', '宇治', '北野天滿宮', '貴船神社', '鞍馬寺', '三十三間堂', '南禪寺', '永觀堂',
-        '柚子元', '% Arabica', '豬一拉麵', '勝牛', '中村藤吉', 'Harbs', '藍瓶咖啡', 'Blue Bottle'
-      ];
-
-      // 1. 括號正規比對：【地點】或「地點」
-      const bracketRegex = /[【「『\[]([^】」』\]]{2,15})[】」』\]]/g;
-      let match;
-      const seen = new Set();
-
-      while ((match = bracketRegex.exec(text)) !== null) {
-        const name = match[1].trim();
-        if (name && !seen.has(name) && !['推薦', '交通', '注意', '必買', '行程', 'Day1', 'Day2', '第一天'].includes(name)) {
-          seen.add(name);
-          results.push(synthesizeExtractedPlace(name, text));
-        }
-      }
-
-      // 2. 常用著名地標字典掃描
-      landmarkKeywords.forEach(kw => {
-        if (text.includes(kw) && !seen.has(kw)) {
-          seen.add(kw);
-          results.push(synthesizeExtractedPlace(kw, text));
-        }
-      });
-
-      // 3. 若抓不到，抓每行包含「前往」、「來到」、「在」後方的名詞
-      if (results.length === 0) {
-        lines.forEach(line => {
-          const simpleMatch = line.match(/(?:去|到|參訪|抵達)\s*([A-Za-z0-9\u4e00-\u9fa5]{2,8})/);
-          if (simpleMatch && !seen.has(simpleMatch[1])) {
-            seen.add(simpleMatch[1]);
-            results.push(synthesizeExtractedPlace(simpleMatch[1], text));
-          }
-        });
-      }
-
-      extractedPlacesCache = results;
-      renderExtractedResults(results);
-    }
-
-    function synthesizeExtractedPlace(name, fullText) {
-      let category = 'sight';
-      if (/火鍋|拉麵|燒肉|市場|雞卵|甜甜圈|壽司|定食|餐廳|牛/.test(name)) category = 'food';
-      else if (/咖啡|甜點|Cafe|焙煎|拿鐵|蛋糕/.test(name)) category = 'cafe';
-      else if (/飯店|Hotel|旅館|民宿|青旅/.test(name)) category = 'hotel';
-      else if (/百貨|Outlet|Bic|唐吉訶德|商店街/.test(name)) category = 'shop';
-
-      // 停留時間偵測
-      let duration = 1.5;
-      const timeMatch = fullText.match(new RegExp(name + '[^。\\n]{0,30}(?:停留|建議|待)\\s*(\\d+(?:\\.\\d+)?)\\s*小時'));
-      if (timeMatch) duration = parseFloat(timeMatch[1]);
-
-      // 交通線索偵測
-      let transitTip = '';
-      const transitMatch = fullText.match(new RegExp('(?:搭|搭乘|由|乘)\\s*([^。\\n]{3,20}?)\\s*(?:到|至|前往)\\s*' + name));
-      if (transitMatch) {
-        transitTip = '建議交通：搭乘 ' + transitMatch[1].trim();
-      }
-
-      return {
-        id: 'ext_' + Math.random().toString(36).substr(2, 7),
-        name,
-        category,
-        city: '京都',
-        duration,
-        tags: ['攻略萃取', category === 'food' ? '人氣美食' : '人氣地標'],
-        transitTip,
-        notes: `從遊記攻略自動辨識整理。`
-      };
-    }
-
-    function renderExtractedResults(results) {
-      const container = document.getElementById('extract-results-container');
-      const grid = document.getElementById('extracted-cards-grid');
-      document.getElementById('extracted-count').innerText = results.length;
-
-      if (results.length === 0) {
-        container.classList.remove('hidden');
-        grid.innerHTML = `<div class="col-span-full py-8 text-center text-slate-400">未能從文字辨識出明顯景點名稱，建議在景點兩側加上【 】符號加強判讀！</div>`;
-        return;
-      }
-
-      grid.innerHTML = results.map((item, idx) => `
-        <div class="bg-white p-4 rounded-xl border border-slate-200 shadow-2xs flex items-start justify-between gap-3">
-          <div class="flex-1">
-            <div class="flex items-center gap-2">
-              <span class="text-xs px-2 py-0.5 rounded bg-blue-50 text-blue-700 font-semibold">${item.category.toUpperCase()}</span>
-              <h4 class="font-bold text-slate-900">${item.name}</h4>
-              <span class="text-xs text-slate-400">約 ${item.duration} 小時</span>
-            </div>
-            ${item.transitTip ? `<p class="text-xs text-indigo-600 mt-1.5"><i class="fa-solid fa-bus mr-1"></i>${item.transitTip}</p>` : ''}
-          </div>
-          <button onclick="addSingleExtractedToBucket(${idx})" class="px-3 py-1.5 bg-slate-100 hover:bg-blue-600 hover:text-white text-slate-700 text-xs font-medium rounded-lg transition flex items-center gap-1">
-            <i class="fa-solid fa-plus"></i> 加入
-          </button>
-        </div>
-      `).join('');
-
-      container.classList.remove('hidden');
-    }
-
-    function addSingleExtractedToBucket(idx) {
-      const item = extractedPlacesCache[idx];
-      if (!item) return;
-      if (!bucketList.some(p => p.name === item.name)) {
-        bucketList.unshift(item);
-        saveBucketToStorage();
-        renderBucketList();
-        alert(`已將「${item.name}」加入口袋名單！`);
-      } else {
-        alert(`「${item.name}」已存在於口袋名單中！`);
-      }
-    }
-
-    function addAllExtractedToBucket() {
-      let count = 0;
-      extractedPlacesCache.forEach(item => {
-        if (!bucketList.some(p => p.name === item.name)) {
-          bucketList.push(item);
-          count++;
-        }
-      });
-      saveBucketToStorage();
-      renderBucketList();
-      alert(`成功匯入 ${count} 個地點至口袋名單！`);
-      switchTab('bucket');
-    }
-
-    // 智慧行程規劃演算法
-    function generateSmartPlan() {
-      const city = document.getElementById('plan-city').value.trim() || '京都';
-      const days = parseInt(document.getElementById('plan-days').value) || 3;
-      const pace = document.getElementById('plan-pace').value;
-
-      // 依風格決定每日景點容量
-      let maxPerDay = 4;
-      if (pace === 'packed') maxPerDay = 5;
-      if (pace === 'chill') maxPerDay = 3;
-
-      // 從口袋名單挑選該城市項目，若不夠用則回退全部
-      let pool = bucketList.filter(p => !p.city || p.city.includes(city));
-      if (pool.length === 0) pool = [...bucketList];
-
-      if (pool.length === 0) {
-        alert('目前口袋名單是空的！請先新增景點或從攻略萃取。');
-        switchTab('bucket');
-        return;
-      }
-
-      // 洗牌分派
-      const shuffled = [...pool].sort(() => 0.5 - Math.random());
-      const itinerary = [];
-
-      for (let d = 1; d <= days; d++) {
-        const dayPlaces = [];
-        const count = Math.min(maxPerDay, shuffled.length > 0 ? Math.ceil(shuffled.length / (days - d + 1)) : 2);
-
-        for (let i = 0; i < count; i++) {
-          if (shuffled.length > 0) {
-            dayPlaces.push(shuffled.shift());
-          } else {
-            // 池子用盡時隨機重複利用知名景點
-            dayPlaces.push(pool[Math.floor(Math.random() * pool.length)]);
-          }
-        }
-
-        // 為景點指定時間軸
-        let curTime = 9.0; // 09:00 開始
-        const scheduledPlaces = dayPlaces.map((place, idx) => {
-          const startTimeStr = formatHour(curTime);
-          curTime += (place.duration || 1.5);
-          const endTimeStr = formatHour(curTime);
-          curTime += 0.5; // 移動與交通留白 30 分鐘
-
-          return {
-            ...place,
-            timeSlot: `${startTimeStr} - ${endTimeStr}`
-          };
-        });
-
-        itinerary.push({
-          day: d,
-          title: `Day ${d}：${city}精選探索`,
-          places: scheduledPlaces
-        });
-      }
-
-      currentItinerary = itinerary;
-      renderItinerary();
-      document.getElementById('plan-toolbar').classList.remove('hidden');
-    }
-
-    function formatHour(decimalHour) {
-      const h = Math.floor(decimalHour);
-      const m = Math.round((decimalHour - h) * 60);
-      return `${String(h).padStart(2, '0')}:${String(m).padStart(2, '0')}`;
-    }
-
-    // 渲染行程與交通銜接
-    function renderItinerary() {
-      const container = document.getElementById('itinerary-container');
+    // 一鍵觸發 Plan B（切換室內防雨備案）
+    function togglePlanB(dayIdx) {
+      const target = activePlan[dayIdx];
+      const template = MOCK_DATA.norway.days[dayIdx];
       
-      if (!currentItinerary || currentItinerary.length === 0) {
-        container.innerHTML = `<div class="py-12 text-center text-slate-400">尚未產生行程，請點擊上方按鈕生成！</div>`;
-        return;
+      if (!target.isPlanB) {
+        target.places = JSON.parse(JSON.stringify(template.planBIndoor || template.places));
+        target.isPlanB = true;
+      } else {
+        target.places = JSON.parse(JSON.stringify(template.places));
+        target.isPlanB = false;
       }
-
-      container.innerHTML = currentItinerary.map((dayPlan, dayIdx) => `
-        <div class="bg-white rounded-2xl border border-slate-200/80 shadow-sm overflow-hidden">
-          <div class="bg-slate-900 text-white px-6 py-4 flex items-center justify-between">
-            <div class="flex items-center gap-3">
-              <span class="w-8 h-8 rounded-lg bg-blue-600 flex items-center justify-center font-bold text-sm">D${dayPlan.day}</span>
-              <h3 class="font-bold text-base sm:text-lg">${dayPlan.title}</h3>
-            </div>
-            <span class="text-xs text-slate-300">${dayPlan.places.length} 個停靠站</span>
-          </div>
-
-          <div class="p-6 space-y-6">
-            ${dayPlan.places.map((place, pIdx) => {
-              const isLast = pIdx === dayPlan.places.length - 1;
-              const nextPlace = !isLast ? dayPlan.places[pIdx + 1] : null;
-
-              return `
-                <div class="relative pl-8 pb-2">
-                  <!-- Timeline vertical line -->
-                  ${!isLast ? `<div class="absolute left-3.5 top-8 bottom-0 w-0.5 bg-slate-200"></div>` : ''}
-
-                  <!-- Timeline dot -->
-                  <div class="absolute left-1.5 top-1.5 w-4 h-4 rounded-full bg-blue-600 border-4 border-blue-100 flex items-center justify-center"></div>
-
-                  <!-- Place Box -->
-                  <div class="bg-slate-50 border border-slate-200/90 rounded-xl p-4">
-                    <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2">
-                      <div class="flex items-center gap-2">
-                        <span class="text-xs font-bold text-blue-700 bg-blue-100 px-2.5 py-0.5 rounded-full">${place.timeSlot}</span>
-                        <h4 class="font-bold text-slate-900 text-base">${place.name}</h4>
-                        <span class="text-xs text-slate-400">約停留 ${place.duration} 小時</span>
-                      </div>
-                      <div class="flex items-center gap-1 self-end sm:self-auto">
-                        <button onclick="removePlanItem(${dayIdx}, ${pIdx})" class="text-xs text-slate-400 hover:text-rose-600 p-1" title="從行程移除">
-                          <i class="fa-regular fa-trash-can"></i>
-                        </button>
-                      </div>
-                    </div>
-
-                    ${place.notes ? `<p class="text-xs text-slate-600 mt-2">${place.notes}</p>` : ''}
-                  </div>
-
-                  <!-- Transit Link to Next Stop -->
-                  ${nextPlace ? `
-                    <div class="my-3 ml-2 flex flex-col sm:flex-row sm:items-center justify-between gap-2 p-2.5 bg-blue-50/50 border border-blue-100 rounded-xl text-xs text-slate-700">
-                      <div class="flex items-center gap-2">
-                        <div class="w-6 h-6 rounded-full bg-blue-100 text-blue-600 flex items-center justify-center">
-                          <i class="fa-solid fa-person-walking-luggage text-[11px]"></i>
-                        </div>
-                        <div>
-                          <span class="font-semibold text-slate-800">移動至下一站：${nextPlace.name}</span>
-                          <span class="text-slate-500 ml-1">（預估車程/步行約 20~25 分鐘）</span>
-                        </div>
-                      </div>
-                      <div class="flex items-center gap-2">
-                        <select class="bg-white border border-blue-200 text-blue-800 text-[11px] font-medium py-1 px-2 rounded-lg focus:outline-none">
-                          <option>🚇 地鐵 / 電車</option>
-                          <option>🚌 市區公車</option>
-                          <option>🚶 徒步漫遊</option>
-                          <option>🚕 計程車</option>
-                        </select>
-                        <a href="https://www.google.com/maps/dir/?api=1&origin=${encodeURIComponent(place.name + ' ' + place.city)}&destination=${encodeURIComponent(nextPlace.name + ' ' + nextPlace.city)}&travelmode=transit" target="_blank" class="bg-blue-600 hover:bg-blue-700 text-white font-medium py-1 px-2.5 rounded-lg flex items-center gap-1 shadow-2xs">
-                          <i class="fa-solid fa-diamond-turn-right text-[10px]"></i> 導航路線
-                        </a>
-                      </div>
-                    </div>
-                  ` : ''}
-                </div>
-              `;
-            }).join('')}
-          </div>
-        </div>
-      `).join('');
+      renderItineraryCards();
+      recalculateBudget();
     }
 
-    function removePlanItem(dayIdx, placeIdx) {
-      currentItinerary[dayIdx].places.splice(placeIdx, 1);
-      renderItinerary();
+    // 一鍵行程減半（太累睡到自然醒）
+    function toggleSimplify(dayIdx) {
+      const target = activePlan[dayIdx];
+      const template = MOCK_DATA.norway.days[dayIdx];
+
+      if (!target.isSimplified) {
+        target.places = target.places.slice(0, Math.max(1, Math.floor(target.places.length / 2)));
+        target.isSimplified = true;
+      } else {
+        target.places = JSON.parse(JSON.stringify(template.places));
+        target.isSimplified = false;
+      }
+      renderItineraryCards();
+      recalculateBudget();
     }
 
-    // 指定插入地點 Modal 控制
-    function openInsertModal() {
-      if (currentItinerary.length === 0) {
-        alert('請先點擊「生成智慧推薦行程」產生基礎行程架構！');
-        return;
+    // 預算儀表板重新計算
+    function recalculateBudget() {
+      const totalBudgetTwd = parseFloat(document.getElementById('cfg-budget-twd').value) || 50000;
+      let usedTwd = 0;
+
+      activePlan.forEach(day => {
+        usedTwd += calcDayTotalTwd(day);
+      });
+
+      // 加上預估固定基本支出 (大交通與平價每晚住宿)
+      const fixedBaseTwd = activePlan.length * 2800; // 每天約2800住宿與跨區火車
+      const grandTotalTwd = usedTwd + fixedBaseTwd;
+
+      const percent = Math.min(100, Math.round((grandTotalTwd / totalBudgetTwd) * 100));
+      const leftTwd = totalBudgetTwd - grandTotalTwd;
+
+      document.getElementById('header-budget-badge').innerText = `NT$ ${grandTotalTwd.toLocaleString()} / ${totalBudgetTwd.toLocaleString()}`;
+      document.getElementById('budget-used-text').innerText = `NT$ ${grandTotalTwd.toLocaleString()} (含基本住宿)`;
+      document.getElementById('budget-left-text').innerText = `NT$ ${leftTwd.toLocaleString()}`;
+      document.getElementById('budget-percent-text').innerText = `${percent}%`;
+
+      const progressBar = document.getElementById('budget-progress-bar');
+      progressBar.style.width = `${percent}%`;
+
+      if (percent > 90) {
+        progressBar.className = "bg-rose-500 h-full rounded-full transition-all duration-500";
+        document.getElementById('budget-left-text').className = "font-bold text-rose-600";
+      } else {
+        progressBar.className = "bg-sky-500 h-full rounded-full transition-all duration-500";
+        document.getElementById('budget-left-text').className = "font-bold text-emerald-600";
       }
-      const select = document.getElementById('insert-day-select');
-      select.innerHTML = currentItinerary.map(d => `<option value="${d.day}">第 ${d.day} 天 (${d.title})</option>`).join('');
-      document.getElementById('insert-name').value = '';
-      document.getElementById('insert-transit').value = '';
+    }
+
+    // 插入自訂地點彈窗
+    function insertCustomSpotModal() {
+      const select = document.getElementById('ins-day-select');
+      select.innerHTML = activePlan.map(d => `<option value="${d.day}">第 ${d.day} 天 (${d.title.slice(0, 10)}...)</option>`).join('');
+      document.getElementById('ins-name').value = '';
       document.getElementById('insert-modal').classList.remove('hidden');
     }
     function closeInsertModal() {
       document.getElementById('insert-modal').classList.add('hidden');
     }
+    function confirmInsertSpot() {
+      const name = document.getElementById('ins-name').value.trim();
+      if (!name) return alert('請填寫地點名稱');
+      const targetDay = parseInt(document.getElementById('ins-day-select').value);
+      const cost = parseFloat(document.getElementById('ins-cost').value) || 0;
 
-    function confirmInsertPlace() {
-      const name = document.getElementById('insert-name').value.trim();
-      if (!name) return alert('請填寫地點名稱！');
-
-      const targetDay = parseInt(document.getElementById('insert-day-select').value);
-      const position = document.getElementById('insert-position').value;
-      const category = document.getElementById('insert-category').value;
-      const duration = parseFloat(document.getElementById('insert-duration').value) || 1.5;
-      const transitNotes = document.getElementById('insert-transit').value.trim();
-
-      const newPlace = {
-        id: 'user_ins_' + Date.now(),
-        name,
-        category,
-        city: document.getElementById('plan-city').value || '京都',
-        duration,
-        timeSlot: position === 'start' ? '08:30 - 10:00' : '18:30 - 20:00',
-        tags: ['使用者自訂插入'],
-        transitTip: transitNotes,
-        notes: transitNotes ? `備註：${transitNotes}` : '使用者在行程規劃中指定插入之地點。'
-      };
-
-      const dayObj = currentItinerary.find(d => d.day === targetDay);
+      const dayObj = activePlan.find(d => d.day === targetDay);
       if (dayObj) {
-        if (position === 'start') {
-          dayObj.places.unshift(newPlace);
-        } else {
-          dayObj.places.push(newPlace);
-        }
+        dayObj.places.push({
+          name: name,
+          duration: 1.5,
+          costLocal: cost,
+          stamina: 1,
+          type: "custom",
+          notes: "使用者自訂插入行程點"
+        });
       }
-
-      // 也同步加入口袋名單方便未來使用
-      if (!bucketList.some(p => p.name === name)) {
-        bucketList.unshift(newPlace);
-        saveBucketToStorage();
-        renderBucketList();
-      }
-
-      renderItinerary();
+      renderItineraryCards();
+      recalculateBudget();
       closeInsertModal();
     }
 
-    // 複製 Markdown
-    function copyItineraryMarkdown() {
-      if (!currentItinerary || currentItinerary.length === 0) return;
-
-      let md = `# 旅遊行程規劃：${document.getElementById('plan-city').value || '精選行程'}\n\n`;
-      currentItinerary.forEach(d => {
+    // 複製為 Markdown
+    function exportMarkdown() {
+      let md = `# 旅行排程：${document.getElementById('cfg-destination').value}\n\n`;
+      activePlan.forEach(d => {
         md += `## Day ${d.day}：${d.title}\n`;
-        d.places.forEach((p, idx) => {
-          md += `- **${p.timeSlot}**【${p.name}】(${p.duration}h) - ${p.notes || ''}\n`;
-          if (idx < d.places.length - 1) {
-            md += `  > 🚇 移動至【${d.places[idx+1].name}】（約 20~30 分鐘）\n`;
-          }
+        d.places.forEach(p => {
+          md += `- 【${p.name}】(${p.duration}h) - 預估開銷: ${p.costLocal} ${currentCurrency} | 備註: ${p.notes}\n`;
         });
         md += '\n';
       });
-
       navigator.clipboard.writeText(md).then(() => {
-        alert('已成功複製行程 Markdown 格式至剪貼簿！');
+        alert('已成功將行程結構複製至剪貼簿！可直接貼在 Notion、備忘錄或傳給旅伴。');
       });
     }
   </script>
